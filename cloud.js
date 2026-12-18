@@ -72,15 +72,14 @@
     $('cloudAccount').textContent = user ? (user.email || 'Signed in') + (matchesAccount()?'':' • not linked to local records') : '';
     $('googleLogin').disabled = loading || !auth;
     $('cloudSyncNow').disabled = busy || !matchesAccount();
-    $('cloudPasswordSetup').hidden = !user || !matchesAccount() || !user.email || !!user.providerData?.some(p=>p.providerId==='password');
   }
   function errorMessage(e) {
     const code = e?.code || '';
     if (code === 'auth/unauthorized-domain') return 'Add this site domain to Firebase Authentication → Settings → Authorized domains.';
     if (code === 'auth/operation-not-allowed') return 'Enable this sign-in method in Firebase Authentication.';
-    if (code === 'auth/popup-blocked' || code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return 'Google login did not finish. Try Safari, or use your linked app password.';
-    if (code === 'auth/invalid-credential' || code === 'auth/wrong-password') return 'Email or linked app password is incorrect.';
-    if (code === 'auth/requires-recent-login') return 'Sign out, sign in again with Google, then link your password.';
+    if (code === 'auth/popup-blocked' || code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return 'Google login did not finish. Try again, or open the app in Safari.';
+    if (code === 'auth/invalid-credential') return 'Google sign-in could not be verified. Please try again.';
+    if (code === 'auth/requires-recent-login') return 'Sign out, then sign in again with Google.';
     if (code === 'auth/email-already-in-use' || code === 'auth/credential-already-in-use') return 'This login belongs to another Firebase user. Do not create a second account.';
     if (code.includes('permission-denied')) return 'Firebase blocked cloud access. Publish the supplied Firestore rules.';
     if (code.includes('unavailable') || code.includes('network-request-failed') || !navigator.onLine) return 'Cloud unavailable. Records remain saved locally. Try again when online.';
@@ -145,21 +144,6 @@
       // Redirect only where Firebase's auth helper has the same origin.
       if (location.hostname === config.authDomain) await A.signInWithRedirect(auth,provider);
       else await A.signInWithPopup(auth,provider);
-    } catch(e) { setStatus(errorMessage(e)); }
-  };
-  $('cloudPasswordForm').onsubmit = async e => {
-    e.preventDefault(); if (!auth) { setStatus('Wait until Firebase connects.'); return; }
-    const password=$('cloudPassword').value; $('cloudPassword').value='';
-    try { await A.signInWithEmailAndPassword(auth,$('cloudEmail').value.trim(),password); }
-    catch(e) { setStatus(errorMessage(e)); }
-  };
-  $('cloudLinkForm').onsubmit = async e => {
-    e.preventDefault(); if (!matchesAccount()) return;
-    const password=$('cloudNewPassword').value; $('cloudNewPassword').value='';
-    if (password.length<8) return;
-    try {
-      await A.linkWithCredential(user,A.EmailAuthProvider.credential(user.email,password));
-      await user.reload(); setStatus('Password linked to the same account. Use this email and app password on your Home Screen.');
     } catch(e) { setStatus(errorMessage(e)); }
   };
   $('cloudSignOut').onclick = async () => {
