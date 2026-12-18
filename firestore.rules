@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /studyTimerUsers/{uid}/sessions/{sessionId} {
+      function owner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+      function tombstone() {
+        return request.resource.data.keys().hasOnly(['deleted']) &&
+          request.resource.data.deleted == true;
+      }
+      function session() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['subject','ms','start','end','deleted']) &&
+          d.keys().hasAll(['subject','ms','start','end','deleted']) &&
+          d.deleted == false && d.subject is string && d.subject.size() > 0 &&
+          d.subject.size() <= 1050 && d.ms is number && d.ms >= 0 &&
+          d.end is number && (d.start == null || d.start is number);
+      }
+      allow read: if owner();
+      allow create: if owner() && (session() || tombstone());
+      // Immutable sessions; a deletion can never be undone by a stale client.
+      allow update: if owner() && tombstone();
+      allow delete: if false;
+    }
+  }
+}

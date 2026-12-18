@@ -1,0 +1,63 @@
+STUDY TIMER — OPTIONAL FIREBASE CLOUD BACKUP
+
+This is the independent timer, not SSC Daily Track.
+Keep your existing Study Timer GitHub Pages URL and repository.
+Before updating, export a JSON backup on each device with saved sessions.
+
+1. Create a NEW Firebase project at https://console.firebase.google.com/
+   (e.g. Study Timer). Use your existing Gmail account; do not reuse the
+   SSC Daily Track project. You can disable Analytics. Start on Spark/free.
+2. Within the new project add a Web app (</> icon).
+   Copy the firebaseConfig object from the SDK configuration.
+3. Open Authentication > Get started > Sign-in method.
+   Enable Google, choose the support email, then Save.
+   Enable Email/Password (for optional Home Screen fallback), then Save.
+4. Authentication > Settings > Authorized domains > Add domain.
+   Add the GitHub Pages host only, e.g. logeshkannan078-spec.github.io
+   (not the https:// prefix or repository path).
+5. Firestore Database > Create database. Select a suitable region and
+   start in production mode. Open Rules, replace the rules in this NEW
+   project's database with the contents of firestore.rules, and Publish.
+   Do not modify the rules of SSC Daily Track.
+6. Unzip this package. Upload the eight web files into the ROOT of the
+   existing Study Timer repository: index.html, cloud.js, firebase-config.js,
+   sw.js, manifest.json, icon-180.png, icon-192.png, icon-512.png.
+   Commit changes and let GitHub Pages rebuild. Refresh Safari online; close and reopen the installed app online if it still shows the old version. SETUP.txt and firestore.rules
+   are instructions, not needed in the website.
+7. Open the existing app in Safari online. Scroll to Cloud Backup & Sync.
+   Expand Connect Firebase, paste the firebaseConfig object, and Save.
+   Choose Sign in with Google and confirm merging existing local history.
+   Wait for "Cloud synced". Timer still works when offline. The running
+   stopwatch stays local; only completed sessions and their deletions sync.
+8. Repeat the configuration and sign-in on each device. OPTIONAL:
+   Instead of repeating the paste, put your web configuration object in
+   firebase-config.js in place of null and upload that file once.
+   Do not place a password or service-account credentials in that file.
+
+IF GOOGLE SIGN-IN DOES NOT WORK ON THE HOME SCREEN:
+- In Safari, first sign in with Google and link a new app-only password
+  using "Set a password for Home Screen sign-in".
+- Open the installed app, set up the same Firebase configuration if asked,
+  and choose "Sign in with linked password". Use the same email and the
+  new app password you chose. Do not enter your Google password.
+- This uses the same Firebase user; it avoids the Google pop-up.
+  Do not create another Firebase account. Never share your password.
+- If Home Screen and Safari use separate local storage, export a backup
+  from the Home Screen before any reinstall. Sign into both and sync.
+  The actual iPad sign-in must be checked after your Firebase setup.
+
+TEST:
+1. Save a short session while online; check Cloud synced.
+2. Sign into the same account on the second device, select Sync now.
+   The recorded session should appear exactly once.
+3. Stop a session offline. Reconnect and reopen the app; it should sync.
+4. Delete the test session and sync both devices. It should disappear.
+   Imports skip sessions previously deleted through this version to prevent
+   accidentally restoring cloud deletions from outdated backups.
+
+Notes: Signing out stops cloud access; the device still retains local records.
+A device's data is bound to the first cloud account it connects to. Do not
+clear browser data or change URL before exporting backups. Cloud sync
+happens when the app is open, online and signed in; it is not guaranteed to
+run in the background. Firebase's free plan has usage limits. Continue to
+keep occasional JSON backups. No sample sessions are included.
